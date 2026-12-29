@@ -4,6 +4,9 @@ name: release
 on:
   push:
     tags: ['v*']
+concurrency:
+  group: release
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -25,9 +28,12 @@ jobs:
       - name: Build the installer
         run: .\kurulum\paketle.ps1 -Cikti cikti
       - name: Install, self test, uninstall
+        timeout-minutes: 5
         run: |
+          trap { Write-Host "::error::$_"; exit 1 }
           $app = "$env:LOCALAPPDATA\Programs\osshot"
-          $p = Start-Process cikti\osshot-setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=cikti\setup.log' -PassThru -Wait
+          $p = Start-Process cikti\osshot-setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=cikti\setup.log' -PassThru
+          $null = $p.Handle; $p.WaitForExit() # not -Wait: that would also wait for osshot, which stays running
           if ($p.ExitCode -ne 0) { Get-Content cikti\setup.log -Tail 40; throw "Setup: $($p.ExitCode)" }
           Start-Sleep 3
           if (-not (Get-Process osshot -ErrorAction SilentlyContinue)) { throw 'osshot is not running after setup' }
