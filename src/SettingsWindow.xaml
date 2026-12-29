@@ -1,0 +1,30 @@
+<Window x:Class="osshot.SettingsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="osshot ayarları" Width="500" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen" Background="{StaticResource Surface}"
+        FontFamily="Segoe UI" FontSize="14" Foreground="{StaticResource Ink}" Icon="osshot.ico">
+  <Window.Resources>
+    <Style x:Key="Sub" TargetType="TextBlock"><Setter Property="FontSize" Value="12.5"/><Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="Margin" Value="0,2,16,0"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+    <Style x:Key="Row" TargetType="DockPanel"><Setter Property="Margin" Value="0,0,0,20"/></Style>
+    <Style x:Key="KeyBox" TargetType="TextBox">
+      <Setter Property="Width" Value="156"/><Setter Property="Height" Value="36"/><Setter Property="IsReadOnly" Value="True"/><Setter Property="IsReadOnlyCaretVisible" Value="False"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="13"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="ContextMenu" Value="{x:Null}"/><Setter Property="SelectionOpacity" Value="0"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+        <Border x:Name="B" CornerRadius="8" Background="#14FFFFFF" BorderThickness="1" BorderBrush="{StaticResource Hairline}"><ScrollViewer x:Name="PART_ContentHost" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <StackPanel Margin="26,22,26,6">
+    <DockPanel Style="{StaticResource Row}"><TextBox x:Name="CaptureKey" DockPanel.Dock="Right" Style="{StaticResource KeyBox}"/>
+      <StackPanel><TextBlock Text="Görüntü alma kısayolu"/><TextBlock Style="{StaticResource Sub}" Text="Kutuya tıkla, yeni kombinasyona bas."/></StackPanel></DockPanel>
+    <DockPanel Style="{StaticResource Row}"><TextBox x:Name="RecentKey" DockPanel.Dock="Right" Style="{StaticResource KeyBox}"/>
+      <StackPanel><TextBlock Text="Son görüntüler kısayolu"/><TextBlock Style="{StaticResource Sub}" Text="Son 10 görüntünün panelini açar."/></StackPanel></DockPanel>
+    <TextBlock x:Name="KeyError" Foreground="#FF8F8F" FontSize="13" TextWrapping="Wrap" Margin="0,-6,0,16" Visibility="Collapsed"/>
+    <DockPanel Style="{StaticResource Row}"><CheckBox x:Name="Autostart" DockPanel.Dock="Right" Style="{StaticResource Switch}" AutomationProperties.Name="Windows ile başlat"/>
+      <StackPanel><TextBlock Text="Windows ile başlat"/><TextBlock Style="{StaticResource Sub}" Text="Kısayollar bilgisayar açılınca hazır olur."/></StackPanel></DockPanel>
+    <DockPanel Style="{StaticResource Row}"><CheckBox x:Name="Menu" DockPanel.Dock="Right" Style="{StaticResource Switch}" AutomationProperties.Name="Sağ tık menüsü"/>
+      <StackPanel><TextBlock Text="Sağ tık menüsünde göster"/><TextBlock Style="{StaticResource Sub}" Text="Masaüstü ve klasör boşluğunda, “Diğer seçenekleri göster” altında."/></StackPanel></DockPanel>
+    <DockPanel Style="{StaticResource Row}"><Button x:Name="Folder" DockPanel.Dock="Right" Style="{StaticResource Btn}" Background="#14FFFFFF" Padding="14,0" Content="Klasörü aç"/>
+      <StackPanel><TextBlock Text="Kayıt klasörü"/><TextBlock x:Name="FolderText" Style="{StaticResource Sub}"/></StackPanel></DockPanel>
+  </StackPanel>
+</Window>
