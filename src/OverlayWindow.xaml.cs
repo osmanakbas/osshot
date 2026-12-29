@@ -20,13 +20,13 @@ public partial class OverlayWindow : Window
 
     static readonly (Tool Tool, string Icon, string Tip)[] Tools =
     [
-        (Tool.Move, "IMove", "Alanı taşı"), (Tool.Box, "IBox", "Kutu"), (Tool.Ellipse, "IEllipse", "Daire"),
-        (Tool.Arrow, "IArrow", "Ok"), (Tool.Pen, "IPen", "Kalem"), (Tool.Marker, "IMarker", "Fosforlu kalem"),
-        (Tool.Text, "IText", "Yazı"), (Tool.Number, "INumber", "Numara"), (Tool.Blur, "IBlur", "Bulanıklaştır"),
+        (Tool.Move, "IMove", T("Alanı taşı", "Move area")), (Tool.Box, "IBox", T("Kutu", "Box")), (Tool.Ellipse, "IEllipse", T("Daire", "Ellipse")),
+        (Tool.Arrow, "IArrow", T("Ok", "Arrow")), (Tool.Pen, "IPen", T("Kalem", "Pen")), (Tool.Marker, "IMarker", T("Fosforlu kalem", "Highlighter")),
+        (Tool.Text, "IText", T("Yazı", "Text")), (Tool.Number, "INumber", T("Numara", "Number")), (Tool.Blur, "IBlur", T("Bulanıklaştır", "Blur")),
     ];
     static readonly (string Hex, string Name)[] Palette =
-        [("#FFFF4D4F", "Kırmızı"), ("#FFFFC53D", "Sarı"), ("#FF34C77B", "Yeşil"), ("#FF3D8BFF", "Mavi"), ("#FFFFFFFF", "Beyaz"), ("#FF14161A", "Siyah")];
-    static readonly (int Size, string Name)[] Sizes = [(2, "İnce"), (4, "Orta"), (7, "Kalın")];
+        [("#FFFF4D4F", T("Kırmızı", "Red")), ("#FFFFC53D", T("Sarı", "Yellow")), ("#FF34C77B", T("Yeşil", "Green")), ("#FF3D8BFF", T("Mavi", "Blue")), ("#FFFFFFFF", T("Beyaz", "White")), ("#FF14161A", T("Siyah", "Black"))];
+    static readonly (int Size, string Name)[] Sizes = [(2, T("İnce", "Thin")), (4, T("Orta", "Medium")), (7, T("Kalın", "Thick"))];
 
     readonly BitmapSource _source;
     readonly Rect _screen;                 // window position in physical pixels
@@ -501,7 +501,7 @@ public partial class OverlayWindow : Window
         var m = Native.MonitorAt(Native.Cursor() - new Vector(_screen.X, _screen.Y), _monitors);
         if (Hint.Visibility == Visibility.Visible && m == _hintOn && _placing) return;
         _hintOn = m;
-        if (_placing) { HintTitle.Text = "Kutuyu götür, tıklayınca yerleşir"; HintKeys.Text = "    Shift + sürükle: farklı boyut    Esc: vazgeç"; }
+        if (_placing) { HintTitle.Text = T("Kutuyu götür, tıklayınca yerleşir", "Move the box, click to place it"); HintKeys.Text = T("    Shift + sürükle: farklı boyut    Esc: vazgeç", "    Shift + drag: different size    Esc: cancel"); }
         Hint.Visibility = Visibility.Visible;
         Hint.LayoutTransform = new ScaleTransform(m.Scale, m.Scale);
         Hint.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -523,7 +523,7 @@ public partial class OverlayWindow : Window
         if (!_other.IsEmpty) Outline(_other, MonitorOf(_other), OtherFrame, OtherTag, OtherText, _selIsSecond ? "1  ·  " : "2  ·  ");
         JoinPanel.Visibility = Paired ? Visibility.Visible : Visibility.Collapsed;
         PairIcon.Data = (Geometry)FindResource(Paired ? "IClose" : "IAddArea");
-        PairBtn.ToolTip = Paired ? "İkinci alanı kaldır  E" : "İkinci bir alan seç, tek görselde birleştir  E";
+        PairBtn.ToolTip = Paired ? T("İkinci alanı kaldır  E", "Remove the second area  E") : T("İkinci bir alan seç, tek görselde birleştir  E", "Add a second area and join both into one image  E");
 
         var shown = _sel.IsEmpty ? Visibility.Collapsed : Visibility.Visible;
         Frame.Visibility = SizeTag.Visibility = shown;
@@ -632,7 +632,7 @@ public partial class OverlayWindow : Window
         int w = Math.Max(1, (int)(full.PixelWidth * fit)), h = Math.Max(1, (int)(full.PixelHeight * fit));
         PreviewImage.Source = Imaging.Draw(w, h, dc => dc.DrawImage(full, new Rect(0, 0, w, h)), BitmapScalingMode.HighQuality);
         PreviewImage.Width = w / s; PreviewImage.Height = h / s;
-        PreviewText.Text = $"Önizleme  {full.PixelWidth} × {full.PixelHeight}";
+        PreviewText.Text = $"{T("Önizleme", "Preview")}  {full.PixelWidth} × {full.PixelHeight}";
         bool appearing = Preview.Visibility != Visibility.Visible;
         Preview.Visibility = Visibility.Visible;
         var size = Fit(Preview, s);

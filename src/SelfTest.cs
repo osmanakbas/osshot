@@ -6,7 +6,7 @@ using System.Windows.Threading;
 
 namespace osshot;
 
-/// <summary>osshot.UI.exe --selftest DIR: exercises the real windows off-screen on a synthetic desktop and writes PNGs plus result.txt.</summary>
+/// <summary>osshot.UI.exe --selftest DIR [en]: exercises the real windows off-screen on a synthetic desktop and writes PNGs plus result.txt.</summary>
 static class SelfTest
 {
     static readonly List<string> Log = [];
@@ -45,12 +45,25 @@ static class SelfTest
         dc.DrawRectangle(new LinearGradientBrush(Color.FromRgb(40, 70, 110), Color.FromRgb(180, 120, 90), 35), null, new Rect(0, 0, w, h));
         dc.DrawRoundedRectangle(Brushes.White, null, new Rect(300, 160, 1200, 700), 10, 10);
         for (int i = 0; i < 16; i++)
-            dc.DrawText(new FormattedText($"Satır {i + 1}: örnek belge metni, IBAN TR00 0000 0000 {i * 1111:0000}", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 22, Brushes.Black, 1), new Point(340, 190 + i * 40));
+            dc.DrawText(new FormattedText($"{T("Satır", "Line")} {i + 1}: {T("örnek belge metni", "sample document text")}, IBAN TR00 0000 0000 {i * 1111:0000}", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 22, Brushes.Black, 1), new Point(340, 190 + i * 40));
         if (w <= 1920) return;
         dc.DrawRoundedRectangle(Brushes.White, null, new Rect(2060, 160, 1000, 700), 10, 10); // a document on the second monitor
         for (int i = 0; i < 16; i++)
-            dc.DrawText(new FormattedText($"Madde {i + 1}: karşılaştırılacak metin, tutar {(i + 3) * 1250:0} TL", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 22, Brushes.Black, 1), new Point(2120, 190 + i * 40));
+            dc.DrawText(new FormattedText($"{T("Madde", "Item")} {i + 1}: {T("karşılaştırılacak metin, tutar", "text to compare, amount")} {(i + 3) * 1250:0} TL", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 22, Brushes.Black, 1), new Point(2120, 190 + i * 40));
     });
+
+    /// <summary>Every text and tooltip a window can show, hidden parts included.</summary>
+    static IEnumerable<string> Texts(DependencyObject d)
+    {
+        if (d is Window w) yield return w.Title;
+        if (d is FrameworkElement { ToolTip: string tip }) yield return tip;
+        if (d is System.Windows.Controls.TextBlock b) yield return new System.Windows.Documents.TextRange(b.ContentStart, b.ContentEnd).Text;
+        if (d is System.Windows.Controls.ContentControl { Content: string c }) yield return c;
+        foreach (var child in LogicalTreeHelper.GetChildren(d).OfType<DependencyObject>()) foreach (var t in Texts(child)) yield return t;
+    }
+
+    static readonly SortedSet<string> Seen = [];
+    static void Collect(Window w) { foreach (var t in Texts(w)) if (t.Trim().Length > 0 && t != Paths.Shots) Seen.Add(t.Trim()); }
 
     static void Drag(OverlayWindow o, Point a, Point b, bool free = false)
     {
@@ -90,7 +103,7 @@ static class SelfTest
         o.PointerMove(new(1930, 1070), false);
         Check("the box stays whole on one monitor", o.Selection == new Rect(1920, 680, 600, 400));
         o.PointerMove(new(2600, 500), false); Pump(50);
-        Shoot(o, Path.Combine(dir, "8-second-hint.png"), W, H);
+        Shoot(o, Path.Combine(dir, "8-second-hint.png"), W, H); Collect(o);
         o.TogglePair();
         Check("cancelling the second area keeps the first", o.Selection == new Rect(320, 180, 600, 400) && !o.Paired);
         o.TogglePair(); o.PointerMove(new(2600, 500), false); o.PointerDown(new(2600, 500)); o.PointerUp(new(2600, 500), false);
@@ -121,7 +134,7 @@ static class SelfTest
             Check($"preview {what}", !p.IsEmpty && new Rect(0, 0, W, H).Contains(p) && !p.IntersectsWith(o.Panels.Side) && !p.IntersectsWith(o.Panels.Bar)
                 && settings.Stacked == stacked && Math.Abs((double)img.PixelWidth / img.PixelHeight - (double)full.PixelWidth / full.PixelHeight) < 0.05);
         }
-        PreviewCheck("appears by itself", false); Shoot(o, Path.Combine(dir, "14-preview-side.png"), W, H);
+        PreviewCheck("appears by itself", false); Shoot(o, Path.Combine(dir, "14-preview-side.png"), W, H); Collect(o);
         o.PickJoin(true); PreviewCheck("stacked", true); Shoot(o, Path.Combine(dir, "15-preview-stacked.png"), W, H);
         var before = o.PreviewSource;
         o.SelectTool(Tool.Box); Drag(o, new(2450, 300), new(2700, 450)); PreviewCheck("after a new mark", true);
@@ -187,6 +200,7 @@ static class SelfTest
         var o = new OverlayWindow(desk, screen, mons, settings);
         o.Show(); Pump(400);
         Shoot(o, Path.Combine(dir, "1-hint.png"), W, H);
+        Collect(o);
 
         Drag(o, new(320, 180), new(1219, 699));
         Check("selection includes both end pixels", o.Selection == new Rect(320, 180, 900, 520));
@@ -201,7 +215,7 @@ static class SelfTest
         o.SelectTool(Tool.Marker); Drag(o, new(340, 366), new(700, 366));
         o.SelectTool(Tool.Blur); Drag(o, new(560, 430), new(840, 505));
         o.SelectTool(Tool.Number); foreach (var x in new[] { 400, 460, 520 }) { o.PointerDown(new(x, 600)); o.PointerUp(new(x, 600), false); }
-        o.SelectTool(Tool.Text); o.PointerDown(new(700, 600)); Pump(80); o.TypeText("Buraya dikkat ğüşıöç");
+        o.SelectTool(Tool.Text); o.PointerDown(new(700, 600)); Pump(80); o.TypeText(T("Buraya dikkat ğüşıöç", "Look here"));
         Pump(300);
         Shoot(o, Path.Combine(dir, "2-editor.png"), W, H);
         var full = o.Compose();
@@ -266,12 +280,19 @@ static class SelfTest
         Check("settings round-trip", Settings.Load().Size == 7);
         Check("hotkey text", new Hotkey(System.Windows.Input.ModifierKeys.Alt, System.Windows.Input.Key.D1).ToString() == "Alt + 1");
 
-        foreach (var (w, file) in new (Window, string)[] { (new RecentWindow(app), "5-recent.png"), (new SettingsWindow(app), "6-settings.png"), (new ToastWindow("Kaydedildi", "osshot 2026-12-28 12.00.00.png", full, () => { }), "7-toast.png") })
+        foreach (var (w, file) in new (Window, string)[] { (new RecentWindow(app), "5-recent.png"), (new SettingsWindow(app), "6-settings.png"), (new ToastWindow(T("Kaydedildi", "Saved"), "osshot 2026-12-28 12.00.00.png", full, () => { }), "7-toast.png") })
         {
             w.WindowStartupLocation = WindowStartupLocation.Manual; w.Left = -12000; w.Top = -12000; w.ShowActivated = false;
-            w.Show(); Pump(300);
+            w.Show(); Pump(300); Collect(w);
             Shoot(w, Path.Combine(dir, file), (int)w.ActualWidth, (int)w.ActualHeight);
             w.Close();
         }
+
+        Check("Windows display language decides", Lang.IsTurkish(0x041F) && !Lang.IsTurkish(0x0409) && !Lang.IsTurkish(0x0407));
+        File.WriteAllLines(Path.Combine(dir, "texts.txt"), Seen);
+        // Internal titles the agent looks windows up by, and the language button itself, are the same in both languages.
+        string[] same = ["osshot seçim", "osshot: son görüntüler", "osshot bildirim", "Türkçe"];
+        var foreign = Seen.Where(s => !same.Contains(s) && s.Any(c => "çğıöşüÇĞİÖŞÜ".Contains(c))).ToList();
+        Check(Lang.Turkish ? "Turkish texts are shown" : "no Turkish text is left in English" + string.Concat(foreign.Select(s => " | " + s)), Lang.Turkish ? foreign.Count > 20 : foreign.Count == 0);
     }
 }

@@ -15,6 +15,7 @@ Windows için hızlı ve sade bir ekran görüntüsü aracı. Kısayola bas, ala
 - **İki alanı birleştirir.** Yan yana ya da alt alta, önizlemesiyle birlikte.
 - **Klasör sormaz.** Kaydet dediğinde görüntü doğrudan `Resimler\osshot` klasörüne gider.
 - **Son 10 görüntüyü hatırlar.** Panelden yeniden kopyalar, düzenler ya da dosya olarak sürüklersin.
+- **Türkçe ve İngilizce.** Windows Türkçe ise Türkçe, değilse İngilizce açılır. Ayarlardan değiştirebilirsin.
 - **Sende kalır.** Hesap, bulut ve telemetri yok; osshot görüntülerini hiçbir yere göndermez.
 
 ## Kurulum
@@ -41,7 +42,7 @@ Windows için hızlı ve sade bir ekran görüntüsü aracı. Kısayola bas, ala
 | `Shift` + sürükle | Kare, tam daire, 45° ok, düz çizgi |
 | `Esc` | Vazgeç |
 
-Seçim ekranında sürüklemek yerine tıklarsan bütün monitör seçilir. İlk iki kısayol, Windows ile başlatma ve sağ tık menüsü ayarlardan değiştirilebilir: tepsi simgesine sağ tıkla, **Ayarlar**.
+Seçim ekranında sürüklemek yerine tıklarsan bütün monitör seçilir. Dil, ilk iki kısayol, Windows ile başlatma ve sağ tık menüsü ayarlardan değiştirilebilir: tepsi simgesine sağ tıkla, **Ayarlar**.
 
 ### İki alanı karşılaştırma
 
@@ -62,7 +63,7 @@ osshot iki parçadan oluşur. Amaç, kullanmadığın sırada bilgisayarda nered
 | `osshot.exe` (`agent/`, C++) | Hep açık duran, birkaç MB özel bellek kullanan bekçi. Kısayolları ve tepsi simgesini yönetir, ekranı dondurur, arayüz yüklenene kadar seçimi kendisi çizer. |
 | `osshot.UI.exe` (`src/`, C# / WPF) | Seçim, çizim, panel ve ayarlar. Yalnızca gerektiğinde açılır, iş bitince kapanıp belleği geri verir. |
 
-İkisi pencere mesajları ve paylaşılan bellekle konuşur; bu düzen `agent/agent.cpp` ile `src/Agent.cs` içinde aynı kalmalıdır. Ayarlar, geçmiş ve hata kaydı `%LOCALAPPDATA%\osshot` içinde, kısayollar `HKCU\Software\osshot` altında durur. Tasarım kararları: [docs/tasarim.md](docs/tasarim.md).
+İkisi pencere mesajları ve paylaşılan bellekle konuşur; bu düzen `agent/agent.cpp` ile `src/Agent.cs` içinde aynı kalmalıdır. Arayüz metinleri iki dilde yan yana yazılır: C# ve C++ içinde `T("Kaydet", "Save")`, XAML içinde `{local:T 'Kaydet', 'Save'}`. Ayarlar, geçmiş ve hata kaydı `%LOCALAPPDATA%\osshot` içinde, kısayollar `HKCU\Software\osshot` altında durur. Tasarım kararları: [docs/tasarim.md](docs/tasarim.md).
 
 ## Koddan derleme
 
@@ -79,7 +80,7 @@ Test (sonuç `test\result.txt`):
 
 ```powershell
 dotnet build src\osshot.csproj -c Release -o test\ui
-Start-Process test\ui\osshot.UI.exe -ArgumentList '--selftest', 'test' -Wait
+Start-Process test\ui\osshot.UI.exe -ArgumentList '--selftest', 'test' -Wait   # İngilizce arayüz için sona 'en' ekle
 ```
 
 Yeni sürüm: `src/osshot.csproj` içindeki `Version` değerini artır, aynı numarayla bir etiket gönder (`v1.0.1` gibi). GitHub setup dosyasını derler, dener ve yayınlar.

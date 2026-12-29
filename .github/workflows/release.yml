@@ -38,9 +38,11 @@ jobs:
           Start-Sleep 3
           if (-not (Get-Process osshot -ErrorAction SilentlyContinue)) { throw 'osshot is not running after setup' }
           if (-not (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').osshot) { throw 'Autostart is missing' }
-          $t = Start-Process "$app\osshot.UI.exe" -ArgumentList '--selftest', "$PWD\cikti\test" -PassThru -Wait
-          Get-Content cikti\test\result.txt -Encoding UTF8
-          if ($t.ExitCode -ne 0) { throw 'Self test failed' }
+          foreach ($lang in 'tr', 'en') {
+            $t = Start-Process "$app\osshot.UI.exe" -ArgumentList '--selftest', "$PWD\cikti\test-$lang", $lang -PassThru -Wait
+            Get-Content "cikti\test-$lang\result.txt" -Encoding UTF8
+            if ($t.ExitCode -ne 0) { throw "Self test failed: $lang" }
+          }
           Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
           Start-Sleep 5
           if (Get-Process osshot -ErrorAction SilentlyContinue) { throw 'osshot still runs after uninstall' }

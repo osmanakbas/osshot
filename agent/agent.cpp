@@ -21,6 +21,10 @@ DWORD Key(const wchar_t* name, DWORD fallback) {
     DWORD v = 0, n = sizeof v;
     return RegGetValueW(HKEY_CURRENT_USER, L"Software\\osshot", name, RRF_RT_REG_DWORD, nullptr, &v, &n) == ERROR_SUCCESS ? v : fallback;
 }
+const wchar_t* T(const wchar_t* tr, const wchar_t* en) { // same rule as src/Lang.cs, read each time so a change in the settings shows at once
+    DWORD l = Key(L"Language", 0);
+    return (l == 1 || l == 2 ? l == 1 : PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_TURKISH) ? tr : en;
+}
 DWORD CaptureKey() { return Key(L"CaptureKey", (MOD_CONTROL | MOD_ALT) << 16 | 'S'); }
 DWORD RecentKey() { return Key(L"RecentKey", (MOD_CONTROL | MOD_ALT) << 16 | 'D'); }
 
@@ -54,7 +58,7 @@ bool StartUi(const wchar_t* args) {
     std::wstring exe = std::wstring(dir) + L"osshot.UI.exe", cmd = L"\"" + exe + L"\" " + args;
     STARTUPINFOW si{ sizeof si }; PROCESS_INFORMATION pi;
     if (!CreateProcessW(exe.c_str(), cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, dir, &si, &pi)) {
-        Tray(NIM_MODIFY, L"osshot açılamadı", L"osshot.UI.exe başlatılamadı. kur.ps1 ile yeniden kurmayı dene."); return false;
+        Tray(NIM_MODIFY, T(L"osshot açılamadı", L"osshot could not open"), T(L"osshot.UI.exe başlatılamadı. osshot'u yeniden kurmayı dene.", L"osshot.UI.exe did not start. Try installing osshot again.")); return false;
     }
     AllowSetForegroundWindow(pi.dwProcessId);
     CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
@@ -128,12 +132,12 @@ void Recent() {
 
 void Menu() {
     HMENU m = CreatePopupMenu();
-    AppendMenuW(m, 0, CMD_CAPTURE, (L"Görüntü al\t" + KeyText(CaptureKey())).c_str());
-    AppendMenuW(m, 0, CMD_RECENT, (L"Son görüntüler\t" + KeyText(RecentKey())).c_str());
-    AppendMenuW(m, 0, CMD_FOLDER, L"Kayıt klasörü");
-    AppendMenuW(m, 0, CMD_SETTINGS, L"Ayarlar");
+    AppendMenuW(m, 0, CMD_CAPTURE, (T(L"Görüntü al", L"Take a shot") + (L"\t" + KeyText(CaptureKey()))).c_str());
+    AppendMenuW(m, 0, CMD_RECENT, (T(L"Son görüntüler", L"Recent shots") + (L"\t" + KeyText(RecentKey()))).c_str());
+    AppendMenuW(m, 0, CMD_FOLDER, T(L"Kayıt klasörü", L"Save folder"));
+    AppendMenuW(m, 0, CMD_SETTINGS, T(L"Ayarlar", L"Settings"));
     AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(m, 0, CMD_EXIT, L"Çıkış");
+    AppendMenuW(m, 0, CMD_EXIT, T(L"Çıkış", L"Exit"));
     POINT p; GetCursorPos(&p);
     SetForegroundWindow(wnd); // lets an outside click close the menu
     int c = TrackPopupMenu(m, TPM_RETURNCMD | TPM_RIGHTBUTTON, p.x, p.y, 0, wnd, nullptr);
@@ -205,8 +209,8 @@ int WINAPI wWinMain(HINSTANCE i, HINSTANCE, PWSTR args, int) {
     wnd = CreateWindowExW(WS_EX_TOOLWINDOW, Class, L"", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, i, nullptr);
     Tray(NIM_ADD);
     if (int f = TakeKeys()) {
-        std::wstring t = (f & 1 ? KeyText(CaptureKey()) : KeyText(RecentKey())) + L" başka bir program tarafından kullanılıyor. Ayarlardan farklı bir kısayol seç.";
-        Tray(NIM_MODIFY, L"Kısayol kullanılamıyor", t.c_str());
+        std::wstring t = (f & 1 ? KeyText(CaptureKey()) : KeyText(RecentKey())) + T(L" başka bir program tarafından kullanılıyor. Ayarlardan farklı bir kısayol seç.", L" is used by another program. Choose a different shortcut in the settings.");
+        Tray(NIM_MODIFY, T(L"Kısayol kullanılamıyor", L"Shortcut unavailable"), t.c_str());
     }
     if (cmd) PostMessageW(wnd, WM_CMD, cmd, 0);
     MSG m;

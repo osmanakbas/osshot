@@ -12,7 +12,7 @@
     <RootNamespace>osshot</RootNamespace>
     <AssemblyTitle>osshot</AssemblyTitle>
     <Product>osshot</Product>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <SatelliteResourceLanguages>tr</SatelliteResourceLanguages>
     <TieredPGO>false</TieredPGO>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
@@ -22,6 +22,7 @@
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <Using Include="System.IO" />
+    <Using Include="osshot.Lang" Static="true" />
     <Resource Include="osshot.ico" />
   </ItemGroup>
 </Project>

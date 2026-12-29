@@ -18,14 +18,14 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        if (e.Args is ["--selftest", var dir]) { Shutdown(SelfTest.Run(this, dir)); return; }
+        if (e.Args is ["--selftest", var dir, ..]) { Lang.Turkish = e.Args.ElementAtOrDefault(2) != "en"; Shutdown(SelfTest.Run(this, dir)); return; }
 
         DispatcherUnhandledException += (_, x) =>
         {
             Log(x.Exception);
             x.Handled = true;
             _overlay?.Close(); // never leave a full-screen window stuck on top
-            ToastWindow.Show("Bir şeyler ters gitti", x.Exception.Message);
+            ToastWindow.Show(T("Bir şeyler ters gitti", "Something went wrong"), x.Exception.Message);
         };
         Settings = Settings.Load();
         History = new History();
@@ -120,7 +120,7 @@ public partial class App : Application
         var now = DateTime.Now;
         try
         {
-            if (!save) ReportCopy(image, "Pano başka bir program tarafından kullanılıyor. Görüntü son 10 içinde duruyor.");
+            if (!save) ReportCopy(image, T("Pano başka bir program tarafından kullanılıyor. Görüntü son 10 içinde duruyor.", "Another program is using the clipboard. The shot is in your last 10."));
             string? saved = null;
             await Task.Run(() =>
             {
@@ -128,37 +128,40 @@ public partial class App : Application
                 try { if (save) saved = History.SaveShot(png, now); }
                 finally { History.Add(png, now, saved); }
             });
-            if (saved != null) ToastWindow.Show("Kaydedildi", Path.GetFileName(saved), image, () => Reveal(saved));
+            if (saved != null) ToastWindow.Show(T("Kaydedildi", "Saved"), Path.GetFileName(saved), image, () => Reveal(saved));
         }
         catch (Exception x) when (x is IOException or UnauthorizedAccessException)
         {
             Log(x);
-            if (save) ToastWindow.Show("Kaydedilemedi", x.Message, image);
+            if (save) ToastWindow.Show(T("Kaydedilemedi", "Could not save"), x.Message, image);
         }
         finally { _busy--; ExitWhenDone(); }
     }
 
     static void ReportCopy(BitmapSource image, string problem)
     {
-        if (Imaging.Copy(image)) ToastWindow.Show("Panoya kopyalandı", $"{image.PixelWidth} × {image.PixelHeight}", image);
-        else ToastWindow.Show("Kopyalanamadı", problem, image);
+        if (Imaging.Copy(image)) ToastWindow.Show(T("Panoya kopyalandı", "Copied to the clipboard"), $"{image.PixelWidth} × {image.PixelHeight}", image);
+        else ToastWindow.Show(T("Kopyalanamadı", "Could not copy"), problem, image);
     }
 
     // ---------- panel and settings ----------
 
-    public void CopyFromHistory(string path) => ReportCopy(Imaging.Load(path), "Pano başka bir program tarafından kullanılıyor.");
+    public void CopyFromHistory(string path) => ReportCopy(Imaging.Load(path), T("Pano başka bir program tarafından kullanılıyor.", "Another program is using the clipboard."));
 
     public void SaveFromHistory(HistoryItem item)
     {
         var path = History.PathOf(item);
         var saved = History.SaveShot(File.ReadAllBytes(path), item.Taken);
         History.MarkSaved(item, saved);
-        ToastWindow.Show("Kaydedildi", Path.GetFileName(saved), Imaging.Load(path, 200), () => Reveal(saved));
+        ToastWindow.Show(T("Kaydedildi", "Saved"), Path.GetFileName(saved), Imaging.Load(path, 200), () => Reveal(saved));
     }
 
-    public void ShowSettings()
+    public void ShowSettings() => ShowSettings(null);
+
+    public void ShowSettings(Point? at)
     {
         var w = new SettingsWindow(this);
+        if (at is { } p) { w.WindowStartupLocation = WindowStartupLocation.Manual; w.Left = p.X; w.Top = p.Y; }
         w.Closed += (_, _) => { Agent.ReloadKeys(); ExitWhenDone(); };
         w.Show();
         w.Activate();

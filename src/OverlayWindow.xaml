@@ -16,7 +16,7 @@
       <TextBlock x:Name="OtherText" FontSize="12" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular"/>
     </Border>
     <Border x:Name="Hint" Background="#E61A1D23" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="12" Padding="18,10,18,11" IsHitTestVisible="False">
-      <TextBlock FontSize="13.5"><Run x:Name="HintTitle" FontWeight="SemiBold" Text="Alanı sürükleyerek seç"/><Run x:Name="HintKeys" Foreground="{StaticResource Muted}" Text="    Tıkla: tüm ekran    Esc: vazgeç"/></TextBlock>
+      <TextBlock FontSize="13.5"><Run x:Name="HintTitle" FontWeight="SemiBold" Text="{local:T 'Alanı sürükleyerek seç', 'Drag to select an area'}"/><Run x:Name="HintKeys" Foreground="{StaticResource Muted}" Text="{local:T '    Tıkla: tüm ekran    Esc: vazgeç', '    Click: whole screen    Esc: cancel'}"/></TextBlock>
     </Border>
 
     <!-- Drawing tools stand beside the selection, actions lie below it. -->
@@ -32,8 +32,8 @@
           <Rectangle Height="1" Margin="6,7" Fill="{StaticResource Hairline}"/>
           <StackPanel x:Name="SizesPanel"/>
           <Rectangle Height="1" Margin="6,7" Fill="{StaticResource Hairline}"/>
-          <Button x:Name="UndoBtn" Style="{StaticResource Btn}" Focusable="False" ToolTip="Geri al  Ctrl+Z" Click="Undo_Click"><Path Style="{StaticResource Icon}" Data="{StaticResource IUndo}"/></Button>
-          <Button x:Name="RedoBtn" Style="{StaticResource Btn}" Focusable="False" ToolTip="Yinele  Ctrl+Y" Click="Redo_Click"><Path Style="{StaticResource Icon}" Data="{StaticResource IRedo}"/></Button>
+          <Button x:Name="UndoBtn" Style="{StaticResource Btn}" Focusable="False" ToolTip="{local:T 'Geri al  Ctrl+Z', 'Undo  Ctrl+Z'}" Click="Undo_Click"><Path Style="{StaticResource Icon}" Data="{StaticResource IUndo}"/></Button>
+          <Button x:Name="RedoBtn" Style="{StaticResource Btn}" Focusable="False" ToolTip="{local:T 'Yinele  Ctrl+Y', 'Redo  Ctrl+Y'}" Click="Redo_Click"><Path Style="{StaticResource Icon}" Data="{StaticResource IRedo}"/></Button>
         </StackPanel>
       </Border>
     </Grid>
@@ -46,18 +46,18 @@
         <StackPanel Orientation="Horizontal">
           <StackPanel x:Name="PairPanel" Orientation="Horizontal">
             <Button x:Name="PairBtn" Style="{StaticResource Btn}" Focusable="False" Click="Pair_Click">
-              <StackPanel Orientation="Horizontal"><Path x:Name="PairIcon" Style="{StaticResource Icon}"/><TextBlock Text="2. alan" Margin="6,0,4,1" VerticalAlignment="Center"/></StackPanel></Button>
+              <StackPanel Orientation="Horizontal"><Path x:Name="PairIcon" Style="{StaticResource Icon}"/><TextBlock Text="{local:T '2. alan', '2nd area'}" Margin="6,0,4,1" VerticalAlignment="Center"/></StackPanel></Button>
             <StackPanel x:Name="JoinPanel" Orientation="Horizontal" Visibility="Collapsed">
-              <RadioButton x:Name="SideBtn" Style="{StaticResource ToolBtn}" GroupName="join" ToolTip="Yan yana birleştir" Click="Join_Click"><Path Style="{StaticResource Icon}" Data="{StaticResource ISideBySide}"/></RadioButton>
-              <RadioButton x:Name="StackBtn" Style="{StaticResource ToolBtn}" GroupName="join" ToolTip="Alt alta birleştir" Click="Join_Click"><Path Style="{StaticResource Icon}" Data="{StaticResource IStacked}"/></RadioButton>
+              <RadioButton x:Name="SideBtn" Style="{StaticResource ToolBtn}" GroupName="join" ToolTip="{local:T 'Yan yana birleştir', 'Join side by side'}" Click="Join_Click"><Path Style="{StaticResource Icon}" Data="{StaticResource ISideBySide}"/></RadioButton>
+              <RadioButton x:Name="StackBtn" Style="{StaticResource ToolBtn}" GroupName="join" ToolTip="{local:T 'Alt alta birleştir', 'Join stacked'}" Click="Join_Click"><Path Style="{StaticResource Icon}" Data="{StaticResource IStacked}"/></RadioButton>
             </StackPanel>
             <Rectangle Width="1" Margin="7,6" Fill="{StaticResource Hairline}"/>
           </StackPanel>
-          <Button Style="{StaticResource Btn}" Focusable="False" ToolTip="Panoya kopyala, dosya oluşturma  Ctrl+C" Click="Copy_Click">
-            <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Icon}" Data="{StaticResource ICopy}"/><TextBlock Text="Kopyala" Margin="6,0,4,1" VerticalAlignment="Center"/></StackPanel></Button>
-          <Button Style="{StaticResource Btn}" Tag="primary" Focusable="False" Margin="5,0,0,0" ToolTip="Resimler\osshot klasörüne kaydet  Ctrl+S" Click="Save_Click">
-            <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Icon}" Data="{StaticResource ISave}"/><TextBlock Text="Kaydet" Margin="6,0,4,1" VerticalAlignment="Center"/></StackPanel></Button>
-          <Button Style="{StaticResource Btn}" Focusable="False" Margin="5,0,0,0" ToolTip="Vazgeç  Esc" Click="Close_Click"><Path Style="{StaticResource Icon}" Data="{StaticResource IClose}"/></Button>
+          <Button Style="{StaticResource Btn}" Focusable="False" ToolTip="{local:T 'Panoya kopyala, dosya oluşturma  Ctrl+C', 'Copy to the clipboard without creating a file  Ctrl+C'}" Click="Copy_Click">
+            <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Icon}" Data="{StaticResource ICopy}"/><TextBlock Text="{local:T 'Kopyala', 'Copy'}" Margin="6,0,4,1" VerticalAlignment="Center"/></StackPanel></Button>
+          <Button Style="{StaticResource Btn}" Tag="primary" Focusable="False" Margin="5,0,0,0" ToolTip="{local:T 'Resimler\\osshot klasörüne kaydet  Ctrl+S', 'Save to Pictures\\osshot  Ctrl+S'}" Click="Save_Click">
+            <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Icon}" Data="{StaticResource ISave}"/><TextBlock Text="{local:T 'Kaydet', 'Save'}" Margin="6,0,4,1" VerticalAlignment="Center"/></StackPanel></Button>
+          <Button Style="{StaticResource Btn}" Focusable="False" Margin="5,0,0,0" ToolTip="{local:T 'Vazgeç  Esc', 'Cancel  Esc'}" Click="Close_Click"><Path Style="{StaticResource Icon}" Data="{StaticResource IClose}"/></Button>
         </StackPanel>
       </Border>
     </Grid>

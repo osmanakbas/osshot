@@ -22,7 +22,7 @@ public partial class RecentWindow : Window
         {
             Empty.Visibility = Visibility.Visible;
             Foot.Visibility = Scroll.Visibility = Visibility.Collapsed;
-            EmptyHint.Text = $"{Agent.ReadKey("CaptureKey", Key.S)} ile ilkini al";
+            EmptyHint.Text = T($"{Agent.ReadKey("CaptureKey", Key.S)} ile ilkini al", $"Take the first one with {Agent.ReadKey("CaptureKey", Key.S)}");
         }
         SourceInitialized += (_, _) =>
         {
@@ -61,11 +61,11 @@ public partial class RecentWindow : Window
     static string Ago(DateTime t)
     {
         var d = DateTime.Now - t;
-        if (d.TotalMinutes < 1) return "Az önce";
-        if (d.TotalMinutes < 60) return $"{(int)d.TotalMinutes} dk önce";
-        if (t.Date == DateTime.Today) return $"Bugün {t:HH:mm}";
-        if (t.Date == DateTime.Today.AddDays(-1)) return $"Dün {t:HH:mm}";
-        return t.ToString("d MMM HH:mm", new System.Globalization.CultureInfo("tr-TR"));
+        if (d.TotalMinutes < 1) return T("Az önce", "Just now");
+        if (d.TotalMinutes < 60) return T($"{(int)d.TotalMinutes} dk önce", $"{(int)d.TotalMinutes} min ago");
+        if (t.Date == DateTime.Today) return $"{T("Bugün", "Today")} {t:HH:mm}";
+        if (t.Date == DateTime.Today.AddDays(-1)) return $"{T("Dün", "Yesterday")} {t:HH:mm}";
+        return t.ToString("d MMM HH:mm", new System.Globalization.CultureInfo(T("tr-TR", "en-GB")));
     }
 
     FrameworkElement Card(HistoryItem item)
@@ -75,10 +75,10 @@ public partial class RecentWindow : Window
         try { thumb = Imaging.Load(path, 420); } catch (Exception e) when (e is IOException or NotSupportedException or FileFormatException) { }
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(6), Opacity = 0 };
-        actions.Children.Add(Mini("IPen", "Düzenle", () => Leave(() => _app.Edit(path))));
+        actions.Children.Add(Mini("IPen", T("Düzenle", "Edit"), () => Leave(() => _app.Edit(path))));
         actions.Children.Add(item.SavedPath != null && File.Exists(item.SavedPath)
-            ? Mini("IFolder", "Klasörde göster", () => Leave(() => App.Reveal(item.SavedPath)))
-            : Mini("ISave", "Kaydet", () => Leave(() => _app.SaveFromHistory(item))));
+            ? Mini("IFolder", T("Klasörde göster", "Show in folder"), () => Leave(() => App.Reveal(item.SavedPath)))
+            : Mini("ISave", T("Kaydet", "Save"), () => Leave(() => _app.SaveFromHistory(item))));
 
         var picture = new Border
         {
@@ -89,7 +89,7 @@ public partial class RecentWindow : Window
         RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
 
         var label = new DockPanel { Margin = new Thickness(3, 5, 3, 0) };
-        var state = new TextBlock { Text = item.SavedPath != null ? "Kaydedildi" : "Kopyalandı", FontSize = 12, Foreground = (Brush)FindResource("Muted") };
+        var state = new TextBlock { Text = item.SavedPath != null ? T("Kaydedildi", "Saved") : T("Kopyalandı", "Copied"), FontSize = 12, Foreground = (Brush)FindResource("Muted") };
         DockPanel.SetDock(state, Dock.Right);
         label.Children.Add(state);
         label.Children.Add(new TextBlock { Text = Ago(item.Taken), FontSize = 12 });

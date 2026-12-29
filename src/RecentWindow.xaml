@@ -1,17 +1,17 @@
-<Window x:Class="osshot.RecentWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+<Window x:Class="osshot.RecentWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:osshot"
         Title="osshot: son görüntüler" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" Width="456" SizeToContent="Height" MaxHeight="820"
         WindowStartupLocation="Manual" Background="#B0171A20" FontFamily="Segoe UI" Foreground="{StaticResource Ink}">
   <WindowChrome.WindowChrome><WindowChrome CaptionHeight="0" GlassFrameThickness="-1" ResizeBorderThickness="0" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
   <DockPanel Margin="16,14,16,16">
     <DockPanel DockPanel.Dock="Top" Margin="4,0,0,10" LastChildFill="False">
-      <TextBlock Text="Son görüntüler" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
-      <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" ToolTip="Ayarlar" Click="Settings_Click"><Path Style="{StaticResource Icon}" Data="{StaticResource ISettings}"/></Button>
-      <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" ToolTip="Kayıt klasörünü aç" Click="Folder_Click"><Path Style="{StaticResource Icon}" Data="{StaticResource IFolder}"/></Button>
-      <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Tag="primary" Margin="0,0,6,0" Click="Capture_Click" Content="Yeni görüntü" Padding="13,0,13,1"/>
+      <TextBlock Text="{local:T 'Son görüntüler', 'Recent shots'}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" ToolTip="{local:T 'Ayarlar', 'Settings'}" Click="Settings_Click"><Path Style="{StaticResource Icon}" Data="{StaticResource ISettings}"/></Button>
+      <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" ToolTip="{local:T 'Kayıt klasörünü aç', 'Open the save folder'}" Click="Folder_Click"><Path Style="{StaticResource Icon}" Data="{StaticResource IFolder}"/></Button>
+      <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Tag="primary" Margin="0,0,6,0" Click="Capture_Click" Content="{local:T 'Yeni görüntü', 'New shot'}" Padding="13,0,13,1"/>
     </DockPanel>
-    <TextBlock DockPanel.Dock="Bottom" x:Name="Foot" Text="Tıkla: kopyala    Sürükle: dosya olarak bırak" FontSize="12" Foreground="{StaticResource Muted}" Margin="4,10,0,0"/>
+    <TextBlock DockPanel.Dock="Bottom" x:Name="Foot" Text="{local:T 'Tıkla: kopyala    Sürükle: dosya olarak bırak', 'Click: copy    Drag: drop as a file'}" FontSize="12" Foreground="{StaticResource Muted}" Margin="4,10,0,0"/>
     <StackPanel DockPanel.Dock="Top" x:Name="Empty" Visibility="Collapsed" Margin="0,44,0,52">
-      <TextBlock Text="Henüz görüntü yok" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+      <TextBlock Text="{local:T 'Henüz görüntü yok', 'No shots yet'}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"/>
       <TextBlock x:Name="EmptyHint" Foreground="{StaticResource Muted}" FontSize="13" HorizontalAlignment="Center" Margin="0,5,0,0"/>
     </StackPanel>
     <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Hidden" Focusable="False">
