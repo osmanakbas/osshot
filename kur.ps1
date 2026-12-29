@@ -21,27 +21,13 @@ if ($Kaldir) {
 $cikti = Join-Path $env:TEMP "osshot-derleme-$PID"
 New-Item -ItemType Directory $cikti | Out-Null
 try {
-  $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-  if (-not $vs) { throw 'Visual Studio C++ araclari bulunamadi.' }
-  $agent = Join-Path $PSScriptRoot 'agent'
-  $bat = Join-Path $cikti 'derle.cmd'
-  @"
-@call "$vs\VC\Auxiliary\Build\vcvars64.bat" >nul 2>nul || exit /b 1
-@cd /d "$agent" || exit /b 1
-@rc /nologo /fo "$cikti\agent.res" agent.rc || exit /b 1
-@cl /nologo /utf-8 /std:c++17 /O1 /MT /EHsc /W3 /DUNICODE /D_UNICODE agent.cpp "$cikti\agent.res" /Fo"$cikti\\" /Fe"$cikti\osshot.exe" /link /SUBSYSTEM:WINDOWS /MANIFEST:EMBED /MANIFESTINPUT:agent.manifest || exit /b 1
-"@ | Set-Content $bat -Encoding Default
-  cmd /c $bat
-  if ($LASTEXITCODE -ne 0) { throw 'osshot.exe derlenemedi.' }
-
-  # ReadyToRun: arayuz her seferinde sifirdan acildigi icin onemli.
-  dotnet publish (Join-Path $PSScriptRoot 'src\osshot.csproj') -c Release -r win-x64 --self-contained false -p:PublishReadyToRun=true "-p:RestoreSources=https://api.nuget.org/v3/index.json" -o "$cikti\ui" --nologo -v q
-  if ($LASTEXITCODE -ne 0) { throw 'osshot.UI.exe derlenemedi.' }
+  & (Join-Path $PSScriptRoot 'derle.ps1') -Cikti $cikti
 
   Durdur
   if (Test-Path $hedef) { Remove-Item $hedef -Recurse -Force }
-  Copy-Item "$cikti\ui" $hedef -Recurse
-  Copy-Item "$cikti\osshot.exe" $exe
+  Copy-Item "$cikti\uygulama" $hedef -Recurse
+  # Setup ile kurulmus surumun yerine gecildi; Windows'un uygulama listesinde bos kayit kalmasin.
+  Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{47656A20-8CC5-4BA3-9016-9981222A57BE}_is1' -Recurse -ErrorAction SilentlyContinue
 }
 finally { Remove-Item $cikti -Recurse -Force }
 

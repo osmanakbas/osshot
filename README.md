@@ -1,86 +1,95 @@
 # osshot
 
-Windows için hızlı ve sade bir ekran görüntüsü aracı. Kısayola bas, alanı seç, üzerine çiz, kopyala ya da kaydet. İki ayrı alanı, farklı monitörlerde olsalar bile, tek görselde birleştirebilir.
+**English** | [Türkçe](README.tr.md)
 
-*A fast, minimal screenshot tool for Windows with annotations and two-area side-by-side capture. The interface is in Turkish.*
+A fast, minimal screenshot tool for Windows. Press a shortcut, select an area, draw on it, then copy or save. It can also join two separate areas into one image, even when they are on different monitors.
 
-![Seçilen alanın üzerinde kutu, ok, bulanıklaştırma ve numara işaretleri](docs/gorseller/duzenleme.png)
+**[⬇ Download osshot](https://github.com/osmanakbas/osshot/releases/latest/download/osshot-setup.exe)** (Windows 10 / 11, 64-bit)
 
-## Neler yapar?
+> The app interface is currently in Turkish only. The tables below give the Turkish button names where you need them.
 
-- **Anında açılır.** Ekran kısayola bastığın an dondurulur, seçim bütün monitörlerde çalışır.
-- **Üzerine çizersin.** Kutu, daire, ok, kalem, fosforlu kalem, yazı, numara ve bulanıklaştırma.
-- **İki alanı birleştirir.** Yan yana ya da alt alta, önizlemesiyle birlikte.
-- **Klasör sormaz.** Kaydet dediğinde görüntü doğrudan `Resimler\osshot` klasörüne gider.
-- **Son 10 görüntüyü hatırlar.** Panelden yeniden kopyalar, düzenler ya da dosya olarak sürüklersin.
-- **Sende kalır.** Hesap, bulut ve telemetri yok; görüntüler bilgisayarından çıkmaz.
+![A selected area marked up with a box, an arrow, blur and numbers](docs/gorseller/duzenleme.png)
 
-## İki alanı karşılaştırma
+## What it does
 
-![İki monitörden seçilmiş iki alan ve birleşmiş halin önizlemesi](docs/gorseller/iki-alan.png)
+- **Opens instantly.** The screen freezes the moment you press the shortcut, and you can select across all monitors.
+- **Lets you draw on the shot.** Box, ellipse, arrow, pen, highlighter, text, numbers and blur.
+- **Joins two areas.** Side by side or stacked, with a preview.
+- **Never asks for a folder.** Saved shots go straight to `Pictures\osshot`.
+- **Remembers the last 10 shots.** Copy them again, edit them, or drag them out as files.
+- **Stays on your computer.** No account, no cloud, no telemetry; osshot never sends your shots anywhere.
 
-1. İlk alanı seç, **2. alan** düğmesine (ya da `E`) bas.
-2. Aynı boyda bir kutu imlecine takılır. İstediğin yere, istersen diğer monitöre götür ve tıkla.
-3. Yan yana ya da alt alta düzenini seç, önizlemeye bak, kopyala veya kaydet.
+## Installation
 
-Farklı boyda bir alan için kutu imleçteyken `Shift` basılı sürükle. Boylar farklıysa küçük olan, oranı korunarak büyük olana göre büyütülür.
+1. Download [osshot-setup.exe](https://github.com/osmanakbas/osshot/releases/latest/download/osshot-setup.exe).
+2. Run it and follow the steps. No administrator rights or other software needed.
+3. Press `Ctrl+Alt+S` to take your first shot.
 
-## Kurulum
+> The installer is not code-signed, so Windows may show a "Windows protected your PC" warning. Choose **More info → Run anyway** to continue. The file is built [on GitHub](.github/workflows/release.yml) from the code in this repository.
 
-Hazır kurulum dosyası yok; betik uygulamayı bilgisayarında derleyip kurar. Yönetici izni gerekmez.
+- **Update:** download and run the new installer. Your settings are kept.
+- **Uninstall:** Windows Settings → Apps → osshot. This removes the settings and the last-10 history, but leaves `Pictures\osshot` alone.
 
-**Gerekenler**
+## Usage
 
-- Windows 10 veya 11 (64 bit). Windows 11'de geliştirilip denendi.
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- [Visual Studio veya Build Tools](https://visualstudio.microsoft.com/downloads/), "C++ ile masaüstü geliştirme" iş yüküyle
+| Shortcut | Action |
+|---|---|
+| `Ctrl+Alt+S` | Take a shot |
+| `Ctrl+Alt+D` | Last 10 shots |
+| `Ctrl+C` / `Ctrl+S` | Copy (**Kopyala**) / save (**Kaydet**) |
+| `E` | Add / remove a second area (**2. alan**) |
+| `1`–`9` | Pick a tool |
+| `Ctrl+Z` / `Ctrl+Y` | Undo / redo |
+| `Shift` + drag | Square, circle, 45° arrow, straight line |
+| `Esc` | Cancel |
 
-**Adımlar**
+Clicking instead of dragging selects the whole monitor. The first two shortcuts, starting with Windows and the right-click menu entry can be changed in the settings: right-click the tray icon and choose **Ayarlar**.
+
+### Comparing two areas
+
+![Two areas selected on two monitors, with a preview of the joined image](docs/gorseller/iki-alan.png)
+
+1. Select the first area and press **2. alan** (or `E`).
+2. A box of the same size sticks to your cursor. Move it where you want, on another monitor if you like, and click.
+3. Choose side by side or stacked, check the preview, then copy or save.
+
+To draw a second area of a different size, hold `Shift` and drag while the box follows the cursor. If the sizes differ, the smaller shot is enlarged in proportion to match the larger one.
+
+## How it works
+
+osshot has two parts, so that it takes up almost nothing while you are not using it.
+
+| Part | Role |
+|---|---|
+| `osshot.exe` (`agent/`, C++) | The small resident part, using a few MB of private memory. Handles the shortcuts and the tray icon, freezes the screen, and draws the selection itself until the interface has loaded. |
+| `osshot.UI.exe` (`src/`, C# / WPF) | Selection, drawing, the panel and the settings. Starts only when needed, then exits and gives its memory back. |
+
+They talk through window messages and shared memory; that layout must stay the same in `agent/agent.cpp` and `src/Agent.cs`. Settings, history and the error log live in `%LOCALAPPDATA%\osshot`, shortcuts under `HKCU\Software\osshot`. Design notes (in Turkish): [docs/tasarim.md](docs/tasarim.md).
+
+## Building from source
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Visual Studio or Build Tools](https://visualstudio.microsoft.com/downloads/) with the "Desktop development with C++" workload.
 
 ```powershell
 git clone https://github.com/osmanakbas/osshot.git
 cd osshot
-powershell -ExecutionPolicy Bypass -File kur.ps1
+powershell -ExecutionPolicy Bypass -File kur.ps1               # build and install (add -Kaldir to uninstall)
+powershell -ExecutionPolicy Bypass -File kurulum\paketle.ps1   # produce cikti\osshot-setup.exe
 ```
 
-Bitince osshot sağ alttaki simgelerin arasında hazır bekler ve Windows ile birlikte açılır.
-
-- **Güncelleme:** `git pull`, ardından aynı kurulum komutu.
-- **Kaldırma:** aynı komutun sonuna `-Kaldir` ekle. Ayarlar ve son 10 geçmişi silinir, `Resimler\osshot` klasörüne dokunulmaz.
-
-## Kullanım
-
-| Kısayol | İşlev |
-|---|---|
-| `Ctrl+Alt+S` | Görüntü al |
-| `Ctrl+Alt+D` | Son 10 görüntü |
-| `Ctrl+C` / `Ctrl+S` | Kopyala / kaydet |
-| `E` | İkinci alanı ekle / kaldır |
-| `1`–`9` | Araç seç |
-| `Ctrl+Z` / `Ctrl+Y` | Geri al / yinele |
-| `Shift` + sürükle | Kare, tam daire, 45° ok, düz çizgi |
-| `Esc` | Vazgeç |
-
-Seçim ekranında sürüklemek yerine tıklarsan bütün monitör seçilir. İlk iki kısayol, Windows ile başlatma ve sağ tık menüsü ayarlardan değiştirilebilir: tepsi simgesine sağ tıkla, **Ayarlar**.
-
-## Nasıl çalışır?
-
-osshot iki parçadan oluşur. Amaç, kullanmadığın sırada bilgisayarda neredeyse hiç yer kaplamamak.
-
-| Parça | Görevi |
-|---|---|
-| `osshot.exe` (`agent/`, C++) | Hep açık duran, birkaç MB özel bellek kullanan bekçi. Kısayolları ve tepsi simgesini yönetir, ekranı dondurur, arayüz yüklenene kadar seçimi kendisi çizer. |
-| `osshot.UI.exe` (`src/`, C# / WPF) | Seçim, çizim, panel ve ayarlar. Yalnızca gerektiğinde açılır, iş bitince kapanıp belleği geri verir. |
-
-İkisi pencere mesajları ve paylaşılan bellekle konuşur; bu düzen `agent/agent.cpp` ile `src/Agent.cs` içinde aynı kalmalıdır.
-
-Ayarlar, geçmiş ve hata kaydı `%LOCALAPPDATA%\osshot` içinde, kısayollar `HKCU\Software\osshot` altında durur. Tasarım kararları: [docs/tasarim.md](docs/tasarim.md).
-
-## Geliştirme
-
-Kendi testini çalıştırmak için (sonuç `test\result.txt`, ekran çıktıları aynı klasörde):
+Self test (results in `test\result.txt`):
 
 ```powershell
 dotnet build src\osshot.csproj -c Release -o test\ui
 Start-Process test\ui\osshot.UI.exe -ArgumentList '--selftest', 'test' -Wait
 ```
+
+New release: raise `Version` in `src/osshot.csproj` and push a tag with the same number (such as `v1.0.1`). GitHub builds the installer, tries it and publishes it.
+
+## Contributing
+
+Open an [issue](https://github.com/osmanakbas/osshot/issues) for bugs and ideas, or a pull request for code.
+
+## License
+
+[MIT](LICENSE). You may use, change and share it, as long as you keep the copyright and license text.
